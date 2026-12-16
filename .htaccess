@@ -1,0 +1,55 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    # BEGIN project file protection - added by "php artisan htaccess:protect"
+    # The web root is the project root, so without these rules every real
+    # file in the framework folders can be fetched or run by URL: the
+    # Laravel log, composer files, vendor scripts. Only paths that exist on
+    # disk are refused, so routes and uploads are untouched, and nothing
+    # under public/ is affected. Remove with: php artisan htaccess:protect --remove
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^(app|bootstrap|config|database|docs|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,NC]
+
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^(artisan|composer-setup\.php|composer\.(json|lock|phar)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|README\.md|[^/]+\.(log|sql|zip|gz|tgz|tar|bak|old|sqlite))$ - [F,NC]
+
+    # PHP error logs, wherever PHP writes them.
+    RewriteRule (^|/)error_log$ - [F]
+
+    # Dot files and dot folders: .git, .gitignore, editor settings, copies of
+    # .env. /.well-known/ stays open - renewing the SSL certificate needs it.
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule (^|/)\. - [F]
+    # END project file protection
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_URI} !(\.css|\.js|\.png|\.jpg|\.jpeg|\.gif|robots\.txt|\.ico|\.woff|\.woff2|.ttf|\.svg)$ [NC]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(css|assets|landing|storage|installer|js)/(.*)$ public/$1/$2 [L,NC]
+</IfModule>
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php82” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
